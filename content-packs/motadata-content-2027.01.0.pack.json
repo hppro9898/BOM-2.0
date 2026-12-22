@@ -1,0 +1,515 @@
+{
+  "signature": "motadata",
+  "released": "2026-12-23",
+  "version": "2027.01.0",
+  "modules": {
+    "certin": {
+      "id": "certin",
+      "name": "CERT-In",
+      "docVersion": "2.0",
+      "version": "2.0.4",
+      "released": "2026-12-22",
+      "elements": {
+        "SBOM": [
+          "Component Name",
+          "Component Version",
+          "Component Description",
+          "Component Supplier",
+          "Component License",
+          "Component Origin",
+          "Component Dependencies",
+          "Vulnerabilities",
+          "Patch Status",
+          "Release Date",
+          "End-of-Life (EOL) Date",
+          "Criticality",
+          "Usage Restrictions",
+          "Checksums or Hashes",
+          "Comments or Notes",
+          "Author of SBOM Data",
+          "Timestamp",
+          "Executable Property",
+          "Archive Property",
+          "Structured Property",
+          "Unique Identifier"
+        ],
+        "AI BOM": [
+          "Model Name",
+          "Model Version",
+          "Model Type",
+          "Model Developer",
+          "Model Licensing Information",
+          "Software Dependencies",
+          "ML Models and Algorithms",
+          "Model Performance Metrics",
+          "Data Source",
+          "Data Sets",
+          "Hardware",
+          "Security Requirements",
+          "Input",
+          "Output",
+          "Intended Usage",
+          "Out of Scope Usage",
+          "Environmental Impact",
+          "Vulnerabilities",
+          "Attestations"
+        ],
+        "QBOM": [
+          "Model Name",
+          "Version",
+          "Vendor & Origin Information",
+          "License Information",
+          "Cryptographic Asset",
+          "Communication Protocol",
+          "Hardware",
+          "Software Dependencies",
+          "Environmental Impact",
+          "Vulnerabilities",
+          "Attestations"
+        ]
+      },
+      "manual": {
+        "SBOM": [
+          "Comments or Notes"
+        ],
+        "AI BOM": [
+          "Model Performance Metrics",
+          "Security Requirements",
+          "Intended Usage",
+          "Out of Scope Usage",
+          "Environmental Impact"
+        ],
+        "QBOM": [
+          "Environmental Impact"
+        ]
+      },
+      "checks": [
+        {
+          "id": "sbom.present",
+          "bom": "SBOM",
+          "check": "present",
+          "label": "Available",
+          "ref": "§2.3"
+        },
+        {
+          "id": "sbom.format",
+          "bom": "SBOM",
+          "check": "format",
+          "label": "Format",
+          "ref": "§7.1.5"
+        },
+        {
+          "id": "sbom.elements",
+          "bom": "SBOM",
+          "check": "elements",
+          "label": "Minimum elements",
+          "ref": "Table 5"
+        },
+        {
+          "id": "sbom.fresh",
+          "bom": "SBOM",
+          "check": "fresh",
+          "label": "Regenerated on change",
+          "ref": "§2.3, Table 7",
+          "params": [
+            {
+              "key": "days",
+              "label": "Maximum age",
+              "unit": "days",
+              "default": 90
+            }
+          ]
+        },
+        {
+          "id": "sbom.vex",
+          "bom": "SBOM",
+          "check": "vex",
+          "label": "VEX for critical / high",
+          "ref": "§7.1.6"
+        },
+        {
+          "id": "sbom.signed",
+          "bom": "SBOM",
+          "check": "signed",
+          "label": "Digitally signed",
+          "ref": "§5.3.3.2, §5.4"
+        },
+        {
+          "id": "cbom.present",
+          "bom": "CBOM",
+          "check": "present",
+          "label": "Available",
+          "ref": "§2.3"
+        },
+        {
+          "id": "cbom.format",
+          "bom": "CBOM",
+          "check": "format",
+          "label": "Format",
+          "ref": "§8.4.1.5"
+        },
+        {
+          "id": "cbom.elements",
+          "bom": "CBOM",
+          "check": "elements",
+          "label": "Minimum elements",
+          "ref": "Table 9"
+        },
+        {
+          "id": "cbom.fresh",
+          "bom": "CBOM",
+          "check": "fresh",
+          "label": "Regenerated on change",
+          "ref": "§2.3, Table 7",
+          "params": [
+            {
+              "key": "days",
+              "label": "Maximum age",
+              "unit": "days",
+              "default": 90
+            }
+          ]
+        },
+        {
+          "id": "cbom.review",
+          "bom": "CBOM",
+          "check": "review",
+          "label": "Reviewed quarterly",
+          "ref": "§8.4.2.8",
+          "params": [
+            {
+              "key": "days",
+              "label": "Review every",
+              "unit": "days",
+              "default": 90
+            }
+          ]
+        },
+        {
+          "id": "cbom.signed",
+          "bom": "CBOM",
+          "check": "signed",
+          "label": "Digitally signed",
+          "ref": "§5.3.3.2, §5.4"
+        },
+        {
+          "id": "aibom.format",
+          "bom": "AI BOM",
+          "check": "format",
+          "label": "Format",
+          "ref": "§9.4.1.5"
+        },
+        {
+          "id": "aibom.elements",
+          "bom": "AI BOM",
+          "check": "elements",
+          "label": "Minimum elements",
+          "ref": "Table 10"
+        },
+        {
+          "id": "aibom.fresh",
+          "bom": "AI BOM",
+          "check": "fresh",
+          "label": "Regenerated on change",
+          "ref": "§2.3, Table 7",
+          "params": [
+            {
+              "key": "days",
+              "label": "Maximum age",
+              "unit": "days",
+              "default": 90
+            }
+          ]
+        },
+        {
+          "id": "aibom.vex",
+          "bom": "AI BOM",
+          "check": "vex",
+          "label": "VEX for critical / high",
+          "ref": "§9.4.1.6"
+        },
+        {
+          "id": "aibom.signed",
+          "bom": "AI BOM",
+          "check": "signed",
+          "label": "Digitally signed",
+          "ref": "§5.4, Table 10"
+        },
+        {
+          "id": "qbom.elements",
+          "bom": "QBOM",
+          "check": "elements",
+          "label": "Minimum elements",
+          "ref": "Table 8"
+        },
+        {
+          "id": "qbom.signed",
+          "bom": "QBOM",
+          "check": "signed",
+          "label": "Digitally signed",
+          "ref": "§5.4, Table 8"
+        }
+      ]
+    },
+    "frameworks": [
+      {
+        "id": "sebi-cscrf",
+        "name": "SEBI CSCRF",
+        "docVersion": "2024/113",
+        "version": "1.0",
+        "released": "2026-12-22",
+        "meta": {
+          "region": "IN",
+          "country": "India",
+          "issuer": "SEBI",
+          "title": "Cybersecurity and Cyber Resilience Framework (CSCRF) for SEBI Regulated Entities",
+          "edition": "Cybersecurity and Cyber Resilience Framework",
+          "reference": "SEBI/HO/ITD-1/ITD_CSC_EXT/P/CIR/2024/113",
+          "date": "20 Aug 2024",
+          "docs": "https://www.sebi.gov.in/sebi_data/attachdocs/aug-2024/1724326790365.pdf",
+          "about": {
+            "summary": "SEBI's Cybersecurity and Cyber Resilience Framework requires regulated entities to keep an SBOM for their software, covering licences, suppliers, dependencies, encryption and component hashes, and to update it with every change.",
+            "appliesTo": "SEBI-regulated entities in India: stock exchanges, depositories and clearing corporations, brokers, mutual funds and other categories, as the framework sets out per entity type.",
+            "notCovered": [
+              "CBOM, AI BOM and QBOM (SEBI asks for an SBOM only)",
+              "CSCRF controls outside the SBOM, such as access, logging and VAPT"
+            ]
+          }
+        },
+        "boms": [
+          "SBOM"
+        ],
+        "defaults": {
+          "minCoverage": 95,
+          "days": 90
+        },
+        "elements": {
+          "SBOM": [
+            {
+              "name": "(a) License information",
+              "ref": "GV.SC.S5 (a)",
+              "source": "Component License"
+            },
+            {
+              "name": "(b) Name of the supplier",
+              "ref": "GV.SC.S5 (b)",
+              "source": "Component Supplier"
+            },
+            {
+              "name": "(c) Primary components, transitive dependencies and relationships",
+              "ref": "GV.SC.S5 (c)",
+              "source": "Component Dependencies"
+            },
+            {
+              "name": "(d) Encryption used",
+              "ref": "GV.SC.S5 (d)",
+              "source": "Encryption used"
+            },
+            {
+              "name": "(e) Cryptographic hash of the components",
+              "ref": "GV.SC.S5 (e)",
+              "source": "Checksums or Hashes"
+            },
+            {
+              "name": "(f) Frequency of updates",
+              "ref": "GV.SC.S5 (f)"
+            },
+            {
+              "name": "(g) Known unknown",
+              "ref": "GV.SC.S5 (g)"
+            },
+            {
+              "name": "(h) Access control",
+              "ref": "GV.SC.S5 (h)"
+            },
+            {
+              "name": "(i) Methods for accommodating occasional incidental errors",
+              "ref": "GV.SC.S5 (i)"
+            }
+          ]
+        },
+        "checks": [
+          {
+            "id": "sbom.present",
+            "bom": "SBOM",
+            "check": "present",
+            "label": "SBOM available",
+            "ref": "GV.SC.S5"
+          },
+          {
+            "id": "sbom.elements",
+            "bom": "SBOM",
+            "check": "elements",
+            "label": "SBOM minimum elements",
+            "ref": "GV.SC.S5 (a)–(i)"
+          },
+          {
+            "id": "sbom.fresh",
+            "bom": "SBOM",
+            "check": "fresh",
+            "label": "SBOM updated with every change",
+            "ref": "GV.SC.S5",
+            "params": [
+              {
+                "key": "days",
+                "label": "Maximum age",
+                "unit": "days"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "cisa-sbom",
+        "name": "CISA SBOM",
+        "docVersion": "2026",
+        "version": "1.0",
+        "released": "2026-12-23",
+        "meta": {
+          "region": "US",
+          "country": "United States",
+          "issuer": "CISA",
+          "title": "2026 Minimum Elements for a Software Bill of Materials (SBOM)",
+          "edition": "SBOM Minimum Elements 2026",
+          "reference": "v2.1",
+          "date": "29 Jul 2026",
+          "docs": "https://www.cisa.gov/resources-tools/resources/2026-minimum-elements-software-bill-materials-sbom",
+          "about": {
+            "summary": "Joint guidance from CISA, NSA, FBI and 15 international cyber agencies, including CERT-In, on the minimum an SBOM must contain. It replaces the 2021 NTIA list and adds signatures, component hashes, licences and SBOM tool details.",
+            "appliesTo": "Organisations that build, buy or run software. It is guidance; it becomes binding when a buyer writes it into a contract.",
+            "notCovered": [
+              "Whether the dependency list is complete (coverage), and unknown vs withheld information",
+              "One SBOM per release: we check the SBOM age instead",
+              "SBOMs for AI and SaaS, covered by separate guidance"
+            ]
+          }
+        },
+        "boms": [
+          "SBOM"
+        ],
+        "defaults": {
+          "minCoverage": 95,
+          "days": 90
+        },
+        "elements": {
+          "SBOM": [
+            {
+              "name": "SBOM Author",
+              "ref": "SBOM Metadata",
+              "source": "Author of SBOM Data"
+            },
+            {
+              "name": "SBOM Timestamp",
+              "ref": "SBOM Metadata",
+              "source": "Timestamp"
+            },
+            {
+              "name": "Component Producer",
+              "ref": "Component Data",
+              "source": "Component Supplier"
+            },
+            {
+              "name": "Component Name",
+              "ref": "Component Data",
+              "source": "Component Name"
+            },
+            {
+              "name": "Component Version",
+              "ref": "Component Data",
+              "source": "Component Version"
+            },
+            {
+              "name": "Component Identifiers",
+              "ref": "Component Data",
+              "source": "Unique Identifier"
+            },
+            {
+              "name": "Component Dependency Relationship",
+              "ref": "Component Data",
+              "source": "Component Dependencies"
+            },
+            {
+              "name": "Component Hash Value",
+              "ref": "Component Data",
+              "source": "Checksums or Hashes"
+            },
+            {
+              "name": "Component Hash Algorithm",
+              "ref": "Component Data",
+              "source": "Checksums or Hashes"
+            },
+            {
+              "name": "Component License",
+              "ref": "Component Data",
+              "source": "Component License"
+            },
+            {
+              "name": "SBOM Data Format Version",
+              "ref": "SBOM Metadata"
+            },
+            {
+              "name": "SBOM Generation Context",
+              "ref": "SBOM Metadata"
+            },
+            {
+              "name": "SBOM Tool Name",
+              "ref": "SBOM Metadata"
+            },
+            {
+              "name": "SBOM Tool Version",
+              "ref": "SBOM Metadata"
+            },
+            {
+              "name": "SBOM Version",
+              "ref": "SBOM Metadata"
+            }
+          ]
+        },
+        "checks": [
+          {
+            "id": "sbom.present",
+            "bom": "SBOM",
+            "check": "present",
+            "label": "SBOM available",
+            "ref": "Minimum Elements"
+          },
+          {
+            "id": "sbom.format",
+            "bom": "SBOM",
+            "check": "format",
+            "label": "SPDX or CycloneDX",
+            "ref": "Machine-Processable Data"
+          },
+          {
+            "id": "sbom.elements",
+            "bom": "SBOM",
+            "check": "elements",
+            "label": "Minimum data fields",
+            "ref": "Data Fields"
+          },
+          {
+            "id": "sbom.fresh",
+            "bom": "SBOM",
+            "check": "fresh",
+            "label": "SBOM kept current",
+            "ref": "Frequency",
+            "params": [
+              {
+                "key": "days",
+                "label": "Maximum age",
+                "unit": "days"
+              }
+            ]
+          },
+          {
+            "id": "sbom.signed",
+            "bom": "SBOM",
+            "check": "signed",
+            "label": "SBOM author signature",
+            "ref": "SBOM Author Signature"
+          }
+        ]
+      }
+    ]
+  }
+}
