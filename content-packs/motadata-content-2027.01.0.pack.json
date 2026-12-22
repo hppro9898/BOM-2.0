@@ -312,11 +312,13 @@
             },
             {
               "name": "(f) Frequency of updates",
-              "ref": "GV.SC.S5 (f)"
+              "ref": "GV.SC.S5 (f)",
+              "source": "Update Frequency"
             },
             {
               "name": "(g) Known unknown",
-              "ref": "GV.SC.S5 (g)"
+              "ref": "GV.SC.S5 (g)",
+              "source": "Known Unknowns"
             },
             {
               "name": "(h) Access control",
@@ -445,23 +447,28 @@
             },
             {
               "name": "SBOM Data Format Version",
-              "ref": "SBOM Metadata"
+              "ref": "SBOM Metadata",
+              "source": "SBOM Format Version"
             },
             {
               "name": "SBOM Generation Context",
-              "ref": "SBOM Metadata"
+              "ref": "SBOM Metadata",
+              "source": "SBOM Generation Context"
             },
             {
               "name": "SBOM Tool Name",
-              "ref": "SBOM Metadata"
+              "ref": "SBOM Metadata",
+              "source": "SBOM Tool Name"
             },
             {
               "name": "SBOM Tool Version",
-              "ref": "SBOM Metadata"
+              "ref": "SBOM Metadata",
+              "source": "SBOM Tool Version"
             },
             {
               "name": "SBOM Version",
-              "ref": "SBOM Metadata"
+              "ref": "SBOM Metadata",
+              "source": "SBOM Version"
             }
           ]
         },
@@ -507,6 +514,545 @@
             "check": "signed",
             "label": "SBOM author signature",
             "ref": "SBOM Author Signature"
+          }
+        ]
+      },
+      {
+        "id": "eu-cra",
+        "name": "EU CRA",
+        "docVersion": "2024/2847",
+        "version": "1.0",
+        "released": "2026-12-23",
+        "meta": {
+          "region": "EU",
+          "country": "European Union",
+          "issuer": "European Union",
+          "title": "Cyber Resilience Act, Regulation (EU) 2024/2847",
+          "edition": "Cyber Resilience Act",
+          "reference": "Regulation (EU) 2024/2847",
+          "date": "20 Nov 2024",
+          "docs": "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng",
+          "about": {
+            "summary": "EU law setting cybersecurity rules for hardware and software products sold in the EU. Manufacturers must keep a machine-readable SBOM covering at least top-level dependencies and handle vulnerabilities without delay; reporting applies from 11 Sep 2026 and all duties from 11 Dec 2027.",
+            "appliesTo": "Manufacturers of software and connected products sold in the EU, with lighter duties for importers, distributors and open-source stewards. Medical, vehicle, aviation, marine and defence products are excluded.",
+            "notCovered": [
+              "Reporting within 24 h / 72 h / 14 days (Art. 14): manual",
+              "Support period of at least 5 years and free security updates (Art. 13): manual",
+              "Regular security testing and the disclosure policy: manual",
+              "Top-level vs transitive depth: we check dependencies across all components",
+              "CBOM, AI BOM and QBOM (not in the CRA)"
+            ]
+          }
+        },
+        "boms": [
+          "SBOM"
+        ],
+        "defaults": {
+          "minCoverage": 95,
+          "days": 30
+        },
+        "elements": {
+          "SBOM": [
+            {
+              "name": "Component name",
+              "ref": "Annex I Part II(1)",
+              "source": "Component Name"
+            },
+            {
+              "name": "Component version",
+              "ref": "Annex I Part II(1)",
+              "source": "Component Version"
+            },
+            {
+              "name": "Supplier",
+              "ref": "Annex I Part II(1)",
+              "source": "Component Supplier"
+            },
+            {
+              "name": "Unique identifier",
+              "ref": "Annex I Part II(1)",
+              "source": "Unique Identifier"
+            },
+            {
+              "name": "Top-level dependencies",
+              "ref": "Annex I Part II(1)",
+              "source": "Component Dependencies"
+            },
+            {
+              "name": "Vulnerabilities",
+              "ref": "Annex I Part II(1), Art. 13(7)",
+              "source": "Vulnerabilities"
+            },
+            {
+              "name": "Patch status",
+              "ref": "Annex I Part II(2)",
+              "source": "Patch Status"
+            },
+            {
+              "name": "SBOM author",
+              "ref": "Art. 13(7)",
+              "source": "Author of SBOM Data"
+            },
+            {
+              "name": "Timestamp",
+              "ref": "Art. 13(7)",
+              "source": "Timestamp"
+            }
+          ]
+        },
+        "checks": [
+          {
+            "id": "sbom.present",
+            "bom": "SBOM",
+            "check": "present",
+            "label": "SBOM drawn up",
+            "ref": "Annex I Part II(1); Annex VII 2(b)"
+          },
+          {
+            "id": "sbom.format",
+            "bom": "SBOM",
+            "check": "format",
+            "label": "Machine-readable format",
+            "ref": "Annex I Part II(1)"
+          },
+          {
+            "id": "sbom.elements",
+            "bom": "SBOM",
+            "check": "elements",
+            "label": "Components and dependencies identified",
+            "ref": "Annex I Part II(1)"
+          },
+          {
+            "id": "sbom.fresh",
+            "bom": "SBOM",
+            "check": "fresh",
+            "label": "SBOM kept up to date",
+            "ref": "Art. 13(7)",
+            "params": [
+              {
+                "key": "days",
+                "label": "Maximum age",
+                "unit": "days",
+                "default": 30
+              }
+            ]
+          },
+          {
+            "id": "sbom.vex",
+            "bom": "SBOM",
+            "check": "vex",
+            "label": "Vulnerabilities addressed without delay",
+            "ref": "Annex I Part II(2)"
+          }
+        ]
+      },
+      {
+        "id": "pci-dss",
+        "name": "PCI DSS",
+        "docVersion": "4.0.1",
+        "version": "1.0",
+        "released": "2026-12-23",
+        "meta": {
+          "region": "INT",
+          "country": "Global",
+          "issuer": "PCI SSC",
+          "title": "Payment Card Industry Data Security Standard v4.0.1",
+          "edition": "Payment card security",
+          "reference": "v4.0.1",
+          "date": "11 Jun 2024",
+          "docs": "https://www.pcisecuritystandards.org/document_library/",
+          "about": {
+            "summary": "The payment card industry’s security standard. Since 31 Mar 2025 it requires an inventory of custom software and its third-party components (6.3.2), and a yearly review of the cipher suites and protocols in use (12.3.3).",
+            "appliesTo": "Every organisation that stores, processes or transmits card data, including merchants, banks and payment service providers. PCI does not name SBOMs; the BOMs are the evidence for its inventory rules.",
+            "notCovered": [
+              "Patch timing: critical fixes within one month of release (6.3.3)",
+              "Key custodians and certificate expiry details (4.2.1.1)",
+              "Hardware and network devices outside the BOMs (12.5.1), and PCI scoping",
+              "All other PCI DSS requirements"
+            ]
+          }
+        },
+        "boms": [
+          "SBOM",
+          "CBOM"
+        ],
+        "defaults": {
+          "minCoverage": 95,
+          "days": 30
+        },
+        "elements": {
+          "SBOM": [
+            {
+              "name": "Component name",
+              "ref": "6.3.2",
+              "source": "Component Name"
+            },
+            {
+              "name": "Component version",
+              "ref": "6.3.2",
+              "source": "Component Version"
+            },
+            {
+              "name": "Supplier",
+              "ref": "6.3.2",
+              "source": "Component Supplier"
+            },
+            {
+              "name": "Dependencies",
+              "ref": "6.3.2",
+              "source": "Component Dependencies"
+            },
+            {
+              "name": "Unique identifier",
+              "ref": "6.3.2",
+              "source": "Unique Identifier"
+            },
+            {
+              "name": "Vulnerabilities",
+              "ref": "6.3.1, 6.3.2",
+              "source": "Vulnerabilities"
+            },
+            {
+              "name": "Risk ranking",
+              "ref": "6.3.1",
+              "source": "Criticality"
+            },
+            {
+              "name": "Patch status",
+              "ref": "6.3.3",
+              "source": "Patch Status"
+            },
+            {
+              "name": "Function / use",
+              "ref": "12.5.1",
+              "source": "Component Description"
+            }
+          ]
+        },
+        "checks": [
+          {
+            "id": "sbom.present",
+            "bom": "SBOM",
+            "check": "present",
+            "label": "Software component inventory",
+            "ref": "6.3.2"
+          },
+          {
+            "id": "sbom.elements",
+            "bom": "SBOM",
+            "check": "elements",
+            "label": "Components identified",
+            "ref": "6.3.1, 6.3.2, 12.5.1"
+          },
+          {
+            "id": "sbom.fresh",
+            "bom": "SBOM",
+            "check": "fresh",
+            "label": "Inventory maintained",
+            "ref": "6.3.2, 12.5.1",
+            "params": [
+              {
+                "key": "days",
+                "label": "Maximum age",
+                "unit": "days",
+                "default": 30
+              }
+            ]
+          },
+          {
+            "id": "sbom.vex",
+            "bom": "SBOM",
+            "check": "vex",
+            "label": "Critical / high risk ranked",
+            "ref": "6.3.1"
+          },
+          {
+            "id": "cbom.present",
+            "bom": "CBOM",
+            "check": "present",
+            "label": "Cipher suite, protocol and key inventory",
+            "ref": "12.3.3, 4.2.1.1"
+          },
+          {
+            "id": "cbom.fresh",
+            "bom": "CBOM",
+            "check": "fresh",
+            "label": "Crypto inventory kept up to date",
+            "ref": "4.2.1.1, 12.3.3",
+            "params": [
+              {
+                "key": "days",
+                "label": "Maximum age",
+                "unit": "days",
+                "default": 90
+              }
+            ]
+          },
+          {
+            "id": "cbom.review",
+            "bom": "CBOM",
+            "check": "review",
+            "label": "Cryptography reviewed every 12 months",
+            "ref": "12.3.3",
+            "params": [
+              {
+                "key": "days",
+                "label": "Review every",
+                "unit": "days",
+                "default": 365
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nist-pqc",
+        "name": "NIST PQC",
+        "docVersion": "IR 8547",
+        "version": "1.0",
+        "released": "2026-12-23",
+        "meta": {
+          "region": "US",
+          "country": "United States",
+          "issuer": "NIST",
+          "title": "Transition to Post-Quantum Cryptography Standards (NIST IR 8547)",
+          "edition": "Post-quantum transition",
+          "reference": "IR 8547",
+          "date": "21 Oct 2026",
+          "docs": "https://csrc.nist.gov/pubs/ir/8547/final",
+          "about": {
+            "summary": "NIST's timetable for retiring quantum-vulnerable public-key cryptography. RSA, ECDSA, EdDSA, DH and ECDH are deprecated after 2030 and disallowed after 2035; ML-KEM, ML-DSA and SLH-DSA (FIPS 203/204/205) replace them.",
+            "appliesTo": "US federal agencies and their contractors, and widely used by industry as the reference timeline. US federal rules also ask for a yearly cryptographic inventory.",
+            "notCovered": [
+              "Earlier federal deadlines for high-value systems (EO 14412: 2030 and 2031)",
+              "Legacy algorithms outside IR 8547, such as MD5, DES and RC4",
+              "FIPS 140 module validation",
+              "FN-DSA and HQC, not yet final"
+            ]
+          }
+        },
+        "boms": [
+          "CBOM"
+        ],
+        "defaults": {
+          "days": 365
+        },
+        "checks": [
+          {
+            "id": "cbom.present",
+            "bom": "CBOM",
+            "check": "present",
+            "label": "Cryptographic inventory available",
+            "ref": "OMB M-23-02 §II.A"
+          },
+          {
+            "id": "cbom.format",
+            "bom": "CBOM",
+            "check": "format",
+            "label": "Machine-readable CBOM",
+            "ref": "OMB M-26-15 App. A §6"
+          },
+          {
+            "id": "cbom.fresh",
+            "bom": "CBOM",
+            "check": "fresh",
+            "label": "Inventory kept current",
+            "ref": "OMB M-26-15 App. A §6",
+            "params": [
+              {
+                "key": "days",
+                "label": "Maximum age",
+                "unit": "days",
+                "default": 30
+              }
+            ]
+          },
+          {
+            "id": "cbom.review",
+            "bom": "CBOM",
+            "check": "review",
+            "label": "Inventory reviewed yearly",
+            "ref": "OMB M-23-02 §II.A",
+            "params": [
+              {
+                "key": "days",
+                "label": "Review every",
+                "unit": "days",
+                "default": 365
+              }
+            ]
+          },
+          {
+            "id": "cbom.deadline",
+            "bom": "CBOM",
+            "check": "deadline",
+            "label": "Ready for the 2030 deprecation",
+            "ref": "IR 8547 Tables 2, 4, 8",
+            "deadline": {
+              "mode": "denylist",
+              "at": "2031-01-01",
+              "rules": [
+                {
+                  "id": "N6-RSA",
+                  "families": [
+                    "RSA",
+                    "DSA",
+                    "DH"
+                  ],
+                  "maxBits": 2047,
+                  "label": "Below the 112-bit floor"
+                },
+                {
+                  "id": "N6-EC",
+                  "families": [
+                    "ECDSA",
+                    "ECDH",
+                    "EC"
+                  ],
+                  "maxBits": 223,
+                  "label": "Below the 112-bit floor"
+                },
+                {
+                  "id": "N1-N3",
+                  "families": [
+                    "RSA",
+                    "ECDSA",
+                    "EdDSA",
+                    "DSA",
+                    "DH",
+                    "ECDH",
+                    "EC",
+                    "X25519"
+                  ],
+                  "from": "2031-01-01",
+                  "label": "Quantum-vulnerable public key, deprecated after 2030"
+                },
+                {
+                  "id": "N4",
+                  "families": [
+                    "SHA-1"
+                  ],
+                  "from": "2031-01-01",
+                  "label": "SHA-1, disallowed in FIPS modules after 2030"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "nsa-cnsa2",
+        "name": "NSA CNSA 2.0",
+        "docVersion": "FAQ v2.2",
+        "version": "1.0",
+        "released": "2026-12-23",
+        "meta": {
+          "region": "US",
+          "country": "United States",
+          "issuer": "NSA",
+          "title": "Commercial National Security Algorithm Suite 2.0",
+          "edition": "National Security Systems",
+          "reference": "FAQ v2.2",
+          "date": "Oct 2026",
+          "docs": "https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0_FAQ_.PDF",
+          "about": {
+            "summary": "NSA's list of quantum-resistant algorithms for National Security Systems: AES-256, ML-KEM-1024, ML-DSA-87, SHA-384/512, and LMS/XMSS for code signing. New purchases need them from 2027, and they are mandatory everywhere by 31 Dec 2031.",
+            "appliesTo": "Owners and operators of US National Security Systems and the vendors that sell to them. Others use it as a high bar.",
+            "notCovered": [
+              "Hybrid schemes, except those NSA names (treated as not allowed)",
+              "Equipment purchased from 2027 (needs purchase dates)",
+              "Product certification (NIAP, CSfC) and protocol settings"
+            ]
+          }
+        },
+        "boms": [
+          "CBOM"
+        ],
+        "defaults": {
+          "days": 365
+        },
+        "checks": [
+          {
+            "id": "cbom.present",
+            "bom": "CBOM",
+            "check": "present",
+            "label": "Cryptographic inventory available",
+            "ref": "CNSA 2.0 FAQ v2.2"
+          },
+          {
+            "id": "cbom.review",
+            "bom": "CBOM",
+            "check": "review",
+            "label": "Transition plan updated yearly",
+            "ref": "NSM-10 §3(c)(xiii)",
+            "params": [
+              {
+                "key": "days",
+                "label": "Review every",
+                "unit": "days",
+                "default": 365
+              }
+            ]
+          },
+          {
+            "id": "cbom.deadline",
+            "bom": "CBOM",
+            "check": "deadline",
+            "label": "CNSA 2.0 algorithms only",
+            "ref": "CNSA 2.0 FAQ v2.2 p.17",
+            "deadline": {
+              "mode": "allowlist",
+              "at": "2032-01-01",
+              "rules": [
+                {
+                  "id": "AES-256",
+                  "families": [
+                    "AES"
+                  ],
+                  "minBits": 256,
+                  "label": "AES-256"
+                },
+                {
+                  "id": "ML-KEM-1024",
+                  "families": [
+                    "ML-KEM"
+                  ],
+                  "params": [
+                    1024
+                  ],
+                  "label": "ML-KEM-1024"
+                },
+                {
+                  "id": "ML-DSA-87",
+                  "families": [
+                    "ML-DSA"
+                  ],
+                  "params": [
+                    87
+                  ],
+                  "label": "ML-DSA-87"
+                },
+                {
+                  "id": "SHA-384/512",
+                  "families": [
+                    "SHA-256+"
+                  ],
+                  "params": [
+                    384,
+                    512
+                  ],
+                  "label": "SHA-384 / SHA-512"
+                },
+                {
+                  "id": "LMS/XMSS",
+                  "families": [
+                    "LMS",
+                    "XMSS"
+                  ],
+                  "label": "LMS / XMSS (code signing)"
+                }
+              ]
+            }
           }
         ]
       }
