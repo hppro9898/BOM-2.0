@@ -1,0 +1,583 @@
+{
+  "packId": "motadata-pqc-rules",
+  "version": "2026.12.0-seed",
+  "published": "2026-12-14",
+  "basis": "BOM Management — QBOM & PQC Readiness End-to-End Design (Dec 14, 2026), Business rules §1 and §2, with corrections applied and marked C-n.",
+  "evaluation": {
+    "summary": "Every rule is tried in order. A rule matches the first occurrence of its pattern that does not overlap text an earlier rule already matched, and only when its usedFor and key-size conditions hold; a rule whose conditions fail consumes nothing. Patterns are case-insensitive. The asset's status is the worst status among its findings; classicallyWeak is true if any finding is classically weak; the replacement comes from the finding that set the status. Rules sharing an exclusiveGroup are alternatives for one family: once one of them matches, the others in that group are skipped.",
+    "statusOrderWorstFirst": [
+      "Vulnerable",
+      "Needs review",
+      "Weakened",
+      "Hybrid",
+      "Safe",
+      "Not applicable"
+    ],
+    "readyStatuses": [
+      "Safe",
+      "Hybrid"
+    ],
+    "readinessNote": "Readiness % = (Safe + Hybrid) / (All − Not applicable). Correction C-4: a classically weak asset never counts as ready, whatever its status."
+  },
+  "statuses": [
+    "Vulnerable",
+    "Weakened",
+    "Hybrid",
+    "Safe",
+    "Not applicable",
+    "Needs review"
+  ],
+  "usedFor": {
+    "values": [
+      "Key exchange",
+      "Signing",
+      "Symmetric encryption",
+      "Hashing",
+      "Message authentication",
+      "Key derivation",
+      "Random generation",
+      "Needs review"
+    ],
+    "byPrimitive": {
+      "kem": "Key exchange",
+      "key-agree": "Key exchange",
+      "pke": "Key exchange",
+      "signature": "Signing",
+      "block-cipher": "Symmetric encryption",
+      "stream-cipher": "Symmetric encryption",
+      "ae": "Symmetric encryption",
+      "hash": "Hashing",
+      "xof": "Hashing",
+      "mac": "Message authentication",
+      "kdf": "Key derivation",
+      "drbg": "Random generation"
+    },
+    "byCryptoFunctions": [
+      {
+        "any": [
+          "sign",
+          "verify"
+        ],
+        "usedFor": "Signing"
+      },
+      {
+        "any": [
+          "encapsulate",
+          "decapsulate"
+        ],
+        "usedFor": "Key exchange"
+      },
+      {
+        "any": [
+          "digest"
+        ],
+        "usedFor": "Hashing"
+      },
+      {
+        "any": [
+          "tag"
+        ],
+        "usedFor": "Message authentication"
+      },
+      {
+        "any": [
+          "keyderive"
+        ],
+        "usedFor": "Key derivation"
+      }
+    ],
+    "conflict": {
+      "origin": "correction C-5",
+      "rule": "When the primitive says Key exchange but cryptoFunctions include sign or verify (or the primitive says Signing and the functions include encapsulate or decapsulate), Used For is Needs review and both replacements are shown.",
+      "keyExchangeWith": [
+        "sign",
+        "verify"
+      ],
+      "signingWith": [
+        "encapsulate",
+        "decapsulate"
+      ]
+    },
+    "byAssetType": {
+      "certificate": "Signing",
+      "protocol": "Key exchange"
+    },
+    "byName": {
+      "origin": "added",
+      "note": "Proposed fallback, not in the spec: names that fix the use by definition. RSA is deliberately absent — it can do either, so an RSA asset with no primitive stays Needs review (acceptance scenario 3).",
+      "rules": [
+        {
+          "pattern": "\\b(?:ECDSA|EdDSA|Ed25519|Ed448|ML[-_ ]?DSA|SLH[-_ ]?DSA)\\b|(?:\\b|(?<=with))DSA\\b|(?<=with)(?:RSA|ECDSA)|\\b(?:SHA|MD)\\d*[-_](?:RSA|ECDSA|DSA)\\b",
+          "usedFor": "Signing"
+        },
+        {
+          "pattern": "\\b(?:ECDHE?|DHE?|X25519|X448|ML[-_ ]?KEM|ECIES|Diffie[-_ ]?Hellman)\\b",
+          "usedFor": "Key exchange"
+        },
+        {
+          "pattern": "\\b(?:AES|ChaCha20|3DES|DESede|DES|RC4|RC2|Blowfish)",
+          "usedFor": "Symmetric encryption"
+        },
+        {
+          "pattern": "\\bHMAC|\\bCMAC\\b|\\bGMAC\\b|\\bPoly1305\\b|\\bKMAC",
+          "usedFor": "Message authentication"
+        },
+        {
+          "pattern": "\\b(?:SHA|MD[245]\\b|SHAKE)",
+          "usedFor": "Hashing"
+        }
+      ]
+    }
+  },
+  "replacementsByUsedFor": {
+    "Key exchange": {
+      "replaceWith": "ML-KEM-768",
+      "replaceWithAlt": "X25519MLKEM768 (hybrid, for TLS)",
+      "reference": "FIPS 203"
+    },
+    "Signing": {
+      "replaceWith": "ML-DSA-65",
+      "replaceWithAlt": "SLH-DSA (long-lived code or firmware signing)",
+      "reference": "FIPS 204 / FIPS 205"
+    },
+    "Needs review": {
+      "replaceWith": "ML-KEM-768 or ML-DSA-65",
+      "replaceWithAlt": "Depends on use: ML-KEM for key exchange, ML-DSA for signing",
+      "reference": "FIPS 203 / FIPS 204"
+    }
+  },
+  "urgency": {
+    "note": "Spec §3. Column = the application's risk band: High when data sensitivity is High OR secrecy >= 5 years; Medium when sensitivity is Medium OR secrecy 2-4 years; else Low. No risk inputs -> Medium, and the application shows 'Risk inputs missing'. Correction C-4: a classically weak asset is High whatever the band - it is breakable today.",
+    "bandWhenInputsMissing": "Medium",
+    "secrecyYears": {
+      "high": 5,
+      "medium": 2
+    },
+    "classicallyWeak": "High",
+    "matrix": {
+      "Vulnerable": {
+        "High": "High",
+        "Medium": "Medium",
+        "Low": "Low"
+      },
+      "Weakened": {
+        "High": "Medium",
+        "Medium": "Low",
+        "Low": "Low"
+      },
+      "Needs review": {
+        "High": "Medium",
+        "Medium": "Medium",
+        "Low": "Low"
+      }
+    },
+    "otherwise": "None"
+  },
+  "migration": {
+    "note": "Spec §5. System statuses are derived; user statuses need Manage BOM and carry the fields listed in 'requires'.",
+    "notRequiredFor": [
+      "Safe",
+      "Hybrid",
+      "Not applicable"
+    ],
+    "userStatuses": {
+      "Not started": [],
+      "Planned": [
+        "owner",
+        "dueDate"
+      ],
+      "In progress": [
+        "owner"
+      ],
+      "Risk accepted": [
+        "reason",
+        "expiry"
+      ]
+    },
+    "riskAcceptedMaxMonths": 12
+  },
+  "libraryHints": {
+    "pattern": "openssl|bouncy ?castle|bcprov|libcrypto|libgcrypt|\\bnss\\b|wolfssl|mbedtls|boringssl|java-jwt|\\bjose\\b|libsodium|pycryptodome|golang\\.org/x/crypto",
+    "note": "A library name says crypto is available, not which primitive is used. Needs review."
+  },
+  "rules": [
+    {
+      "id": "HYB-001",
+      "origin": "seed",
+      "pattern": "(?:X25519|X448|SecP\\d{3}r1)[-_ ]?(?:ML[-_ ]?KEM|Kyber)[-_ ]?(\\d{3,4})?",
+      "status": "Hybrid",
+      "classicallyWeak": false,
+      "shorFamily": false,
+      "nistQuantumLevelByParam": {
+        "512": 1,
+        "768": 3,
+        "1024": 5
+      },
+      "replaceWith": null,
+      "replaceWithAlt": "Pure ML-KEM later (optional)",
+      "reference": "RFC 10024",
+      "note": "Hybrid key exchange: a classical group and ML-KEM together. Safe against a quantum attacker as long as ML-KEM holds."
+    },
+    {
+      "id": "PQC-KEM-001",
+      "origin": "seed",
+      "pattern": "\\bML[-_ ]?KEM(?:[-_ ]?(512|768|1024))?\\b",
+      "status": "Safe",
+      "classicallyWeak": false,
+      "shorFamily": false,
+      "nistQuantumLevelByParam": {
+        "512": 1,
+        "768": 3,
+        "1024": 5
+      },
+      "replaceWith": null,
+      "replaceWithAlt": null,
+      "reference": "FIPS 203",
+      "note": "NIST standard post-quantum key encapsulation."
+    },
+    {
+      "id": "PQC-DSA-001",
+      "origin": "seed",
+      "pattern": "\\bML[-_ ]?DSA(?:[-_ ]?(44|65|87))?\\b",
+      "status": "Safe",
+      "classicallyWeak": false,
+      "shorFamily": false,
+      "nistQuantumLevelByParam": {
+        "44": 2,
+        "65": 3,
+        "87": 5
+      },
+      "replaceWith": null,
+      "replaceWithAlt": null,
+      "reference": "FIPS 204",
+      "note": "NIST standard post-quantum signature."
+    },
+    {
+      "id": "PQC-SLH-001",
+      "origin": "seed",
+      "pattern": "\\bSLH[-_ ]?DSA(?:[-_ ]?(?:SHA2|SHAKE)[-_ ]?(128|192|256)[sf]?)?",
+      "status": "Safe",
+      "classicallyWeak": false,
+      "shorFamily": false,
+      "nistQuantumLevelByParam": {
+        "128": 1,
+        "192": 3,
+        "256": 5
+      },
+      "replaceWith": null,
+      "replaceWithAlt": null,
+      "reference": "FIPS 205",
+      "note": "NIST standard stateless hash-based signature."
+    },
+    {
+      "id": "PQC-STATEFUL-001",
+      "origin": "added",
+      "pattern": "\\b(?:XMSS|LMS|HSS)\\b",
+      "status": "Safe",
+      "classicallyWeak": false,
+      "shorFamily": false,
+      "replaceWith": null,
+      "replaceWithAlt": null,
+      "reference": "NIST SP 800-208",
+      "note": "Stateful hash-based signature, approved by NIST. Not in the spec's seed table."
+    },
+    {
+      "id": "PQC-PRESTD-001",
+      "origin": "added",
+      "pattern": "\\b(?:CRYSTALS[-_ ]?)?(?:Kyber|Dilithium)\\d*\\b|\\bSPHINCS\\+?",
+      "status": "Needs review",
+      "classicallyWeak": false,
+      "shorFamily": false,
+      "replaceWith": "ML-KEM / ML-DSA / SLH-DSA (final FIPS versions)",
+      "replaceWithAlt": null,
+      "reference": "FIPS 203 / 204 / 205",
+      "note": "Pre-standard name. The draft versions are not interoperable with the final FIPS algorithms; confirm which one is in use."
+    },
+    {
+      "id": "PQC-DRAFT-001",
+      "origin": "added",
+      "pattern": "\\b(?:FN[-_ ]?DSA|Falcon|HQC|BIKE|Classic[-_ ]?McEliece|McEliece|FrodoKEM|NTRU|SABER)\\b",
+      "status": "Needs review",
+      "classicallyWeak": false,
+      "shorFamily": false,
+      "replaceWith": null,
+      "replaceWithAlt": null,
+      "reference": "—",
+      "note": "Post-quantum candidate that is not yet a final NIST standard."
+    },
+    {
+      "id": "WEAK-HASH-001",
+      "origin": "correction C-4",
+      "pattern": "\\b(?:MD[245]|SHA[-_]?[01])(?![0-9])",
+      "status": "Not applicable",
+      "classicallyWeak": true,
+      "shorFamily": false,
+      "replaceWith": "SHA-256 or stronger",
+      "replaceWithAlt": "SHA-384",
+      "reference": "NIST SP 800-131A",
+      "note": "Broken today by collision attacks; quantum is beside the point. Spec says 'Safe or N/A'; C-4 picks Not applicable and treats it as High urgency, never ready."
+    },
+    {
+      "id": "WEAK-CIPHER-001",
+      "origin": "correction C-4",
+      "pattern": "\\b(?:RC[24]|3DES|DESede|TripleDES|DES|Blowfish)\\b",
+      "status": "Not applicable",
+      "classicallyWeak": true,
+      "shorFamily": false,
+      "replaceWith": "AES-256",
+      "replaceWithAlt": null,
+      "reference": "NIST SP 800-131A",
+      "note": "Obsolete cipher, withdrawn by NIST. Spec says 'Safe or N/A'; C-4 picks Not applicable and treats it as High urgency, never ready."
+    },
+    {
+      "id": "PK-RSA-SHORT-001",
+      "origin": "seed",
+      "pattern": "(?:\\b|(?<=with))RSA(?:SSA|ES)?(?:[-_ ]?(\\d{3,5}))?(?![A-Za-z])",
+      "paramIsKeySize": true,
+      "maxKeySize": 2047,
+      "status": "Vulnerable",
+      "classicallyWeak": true,
+      "shorFamily": true,
+      "nistQuantumLevel": 0,
+      "replaceWith": "@byUsedFor",
+      "replaceWithAlt": "@byUsedFor",
+      "reference": "@byUsedFor",
+      "note": "RSA below 2048 bits: weak today and broken by Shor's algorithm.",
+      "exclusiveGroup": "public-key"
+    },
+    {
+      "id": "PK-KE-001",
+      "origin": "seed",
+      "pattern": "(?:\\b|(?<=with))RSA(?:SSA|ES)?(?:[-_ ]?(\\d{3,5}))?(?![A-Za-z])|\\b(?:ECDHE?|DHE?|Diffie[-_ ]?Hellman|ECIES|ElGamal|X25519|X448)\\b|\\b(?:secp\\d{3}[rk]1|prime256v1|P-(?:256|384|521)|brainpool\\w*|ECC|EC)\\b",
+      "paramIsKeySize": true,
+      "usedFor": [
+        "Key exchange"
+      ],
+      "status": "Vulnerable",
+      "classicallyWeak": false,
+      "shorFamily": true,
+      "nistQuantumLevel": 0,
+      "replaceWith": "@byUsedFor",
+      "replaceWithAlt": "@byUsedFor",
+      "reference": "@byUsedFor",
+      "note": "Public-key key exchange: broken by Shor's algorithm. Data captured today can be decrypted later (harvest now, decrypt later).",
+      "exclusiveGroup": "public-key"
+    },
+    {
+      "id": "PK-SIGN-001",
+      "origin": "seed",
+      "pattern": "(?:\\b|(?<=with))RSA(?:SSA|ES)?(?:[-_ ]?(\\d{3,5}))?(?![A-Za-z])|(?:\\b|(?<=with))(?:ECDSA|EdDSA|Ed25519|Ed448|DSA|SM2)\\b|\\b(?:secp\\d{3}[rk]1|prime256v1|P-(?:256|384|521)|brainpool\\w*|ECC|EC)\\b",
+      "paramIsKeySize": true,
+      "usedFor": [
+        "Signing"
+      ],
+      "status": "Vulnerable",
+      "classicallyWeak": false,
+      "shorFamily": true,
+      "nistQuantumLevel": 0,
+      "replaceWith": "@byUsedFor",
+      "replaceWithAlt": "@byUsedFor",
+      "reference": "@byUsedFor",
+      "note": "Public-key signature: broken by Shor's algorithm.",
+      "exclusiveGroup": "public-key"
+    },
+    {
+      "id": "PK-REVIEW-001",
+      "origin": "seed",
+      "pattern": "(?:\\b|(?<=with))RSA(?:SSA|ES)?(?:[-_ ]?(\\d{3,5}))?(?![A-Za-z])|(?:\\b|(?<=with))(?:ECDSA|EdDSA|Ed25519|Ed448|DSA|SM2)\\b|\\b(?:ECDHE?|DHE?|Diffie[-_ ]?Hellman|ECIES|ElGamal|X25519|X448)\\b|\\b(?:secp\\d{3}[rk]1|prime256v1|P-(?:256|384|521)|brainpool\\w*|ECC|EC)\\b",
+      "paramIsKeySize": true,
+      "status": "Needs review",
+      "classicallyWeak": false,
+      "shorFamily": true,
+      "nistQuantumLevel": 0,
+      "replaceWith": "@byUsedFor",
+      "replaceWithAlt": "@byUsedFor",
+      "reference": "@byUsedFor",
+      "note": "Quantum-vulnerable public-key algorithm, but what it is used for is not known, so the replacement is shown both ways.",
+      "exclusiveGroup": "public-key"
+    },
+    {
+      "id": "SYM-AES-128-001",
+      "origin": "seed",
+      "pattern": "\\bAES(?:[-_ ]?(128|192|256))?",
+      "paramIsKeySize": true,
+      "maxKeySize": 128,
+      "status": "Weakened",
+      "classicallyWeak": false,
+      "shorFamily": false,
+      "nistQuantumLevel": 1,
+      "replaceWith": "AES-256",
+      "replaceWithAlt": null,
+      "reference": "—",
+      "note": "Grover's algorithm halves the effective strength of a 128-bit key.",
+      "exclusiveGroup": "aes"
+    },
+    {
+      "id": "SYM-AES-256-001",
+      "origin": "seed",
+      "pattern": "\\bAES(?:[-_ ]?(128|192|256))?",
+      "paramIsKeySize": true,
+      "minKeySize": 192,
+      "status": "Safe",
+      "classicallyWeak": false,
+      "shorFamily": false,
+      "nistQuantumLevelByParam": {
+        "192": 3,
+        "256": 5
+      },
+      "replaceWith": null,
+      "replaceWithAlt": null,
+      "reference": "—",
+      "note": "Enough margin left after Grover.",
+      "exclusiveGroup": "aes"
+    },
+    {
+      "id": "SYM-AES-UNSIZED-001",
+      "origin": "seed",
+      "pattern": "\\bAES(?:[-_ ]?(128|192|256))?",
+      "status": "Needs review",
+      "classicallyWeak": false,
+      "shorFamily": false,
+      "replaceWith": "AES-256 if the key is 128-bit",
+      "replaceWithAlt": null,
+      "reference": "—",
+      "note": "AES with no key size in the CBOM: AES-128 is Weakened, AES-192 and AES-256 are Safe.",
+      "exclusiveGroup": "aes"
+    },
+    {
+      "id": "SYM-CHACHA-001",
+      "origin": "seed",
+      "pattern": "\\bChaCha20(?:[-_]?Poly1305)?\\b",
+      "status": "Safe",
+      "classicallyWeak": false,
+      "shorFamily": false,
+      "replaceWith": null,
+      "replaceWithAlt": null,
+      "reference": "—",
+      "note": "256-bit stream cipher: enough margin left after Grover."
+    },
+    {
+      "id": "HASH-SHA2-001",
+      "origin": "seed",
+      "pattern": "\\bSHA[-_]?(256|384|512)(?![0-9])|\\bSHA[-_]?512[-_/](?:224|256)\\b",
+      "status": "Safe",
+      "classicallyWeak": false,
+      "shorFamily": false,
+      "nistQuantumLevelByParam": {
+        "256": 2,
+        "384": 4
+      },
+      "replaceWith": null,
+      "replaceWithAlt": null,
+      "reference": "—",
+      "note": "SHA-2 at 256 bits or more. The spec rates this Safe."
+    },
+    {
+      "id": "HASH-SHA3-001",
+      "origin": "seed",
+      "pattern": "\\bSHA3[-_]?(256|384|512)\\b|\\bSHAKE(?:128|256)?\\b",
+      "status": "Safe",
+      "classicallyWeak": false,
+      "shorFamily": false,
+      "nistQuantumLevelByParam": {
+        "256": 2,
+        "384": 4
+      },
+      "replaceWith": null,
+      "replaceWithAlt": null,
+      "reference": "—",
+      "note": "SHA-3 family."
+    },
+    {
+      "id": "MAC-001",
+      "origin": "seed",
+      "pattern": "\\bHMAC|\\bCMAC\\b|\\bGMAC\\b|\\bPoly1305\\b|\\bKMAC(?:128|256)?\\b",
+      "status": "Safe",
+      "classicallyWeak": false,
+      "shorFamily": false,
+      "replaceWith": null,
+      "replaceWithAlt": null,
+      "reference": "—",
+      "note": "Symmetric message authentication: not a Shor target. An HMAC over SHA-1 or MD5 is still flagged by the weak-hash rule."
+    },
+    {
+      "id": "KDF-001",
+      "origin": "added",
+      "pattern": "\\b(?:PBKDF2|scrypt|Argon2\\w*|bcrypt|HKDF)\\b",
+      "status": "Not applicable",
+      "classicallyWeak": false,
+      "shorFamily": false,
+      "replaceWith": null,
+      "replaceWithAlt": null,
+      "reference": "—",
+      "note": "Key derivation: not a Shor target. Not in the spec's seed table."
+    }
+  ],
+  "quantumComponentCatalog": [
+    {
+      "id": "QC-001",
+      "purlPattern": "^pkg:pypi/qiskit(@|$)",
+      "componentType": "Quantum SDK",
+      "displayName": "Qiskit",
+      "vendor": "IBM"
+    },
+    {
+      "id": "QC-002",
+      "purlPattern": "^pkg:pypi/cirq(-core)?(@|$)",
+      "componentType": "Quantum SDK",
+      "displayName": "Cirq",
+      "vendor": "Google"
+    },
+    {
+      "id": "QC-003",
+      "purlPattern": "^pkg:pypi/pennylane(@|$)",
+      "componentType": "Quantum SDK",
+      "displayName": "PennyLane",
+      "vendor": "Xanadu"
+    },
+    {
+      "id": "QC-004",
+      "purlPattern": "^pkg:pypi/amazon-braket-sdk(@|$)",
+      "componentType": "Quantum Service",
+      "displayName": "Amazon Braket SDK",
+      "vendor": "AWS"
+    },
+    {
+      "id": "QC-005",
+      "purlPattern": "^pkg:pypi/azure-quantum(@|$)",
+      "componentType": "Quantum Service",
+      "displayName": "Azure Quantum",
+      "vendor": "Microsoft"
+    },
+    {
+      "id": "QC-006",
+      "purlPattern": "^pkg:pypi/liboqs-python(@|$)",
+      "componentType": "PQC Library",
+      "displayName": "liboqs-python",
+      "vendor": "Open Quantum Safe"
+    },
+    {
+      "id": "QC-007",
+      "purlPattern": "^pkg:(github/open-quantum-safe/liboqs|generic/liboqs)(@|$)",
+      "componentType": "PQC Library",
+      "displayName": "liboqs",
+      "vendor": "Open Quantum Safe"
+    },
+    {
+      "id": "QC-008",
+      "purlPattern": "^pkg:golang/github\\.com/cloudflare/circl(@|$)",
+      "componentType": "PQC Library",
+      "displayName": "CIRCL",
+      "vendor": "Cloudflare"
+    },
+    {
+      "id": "QC-009",
+      "purlPattern": "^pkg:maven/org\\.bouncycastle/bc(prov|pqc)[^@]*(@|$)",
+      "minVersion": null,
+      "componentType": "PQC Library",
+      "displayName": "Bouncy Castle",
+      "vendor": "Legion of the Bouncy Castle",
+      "note": "Counts as a PQC library only from the version that ships final ML-KEM / ML-DSA; minVersion is set after open task T-06."
+    }
+  ]
+}

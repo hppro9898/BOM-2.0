@@ -1,0 +1,13 @@
+# Phase 1 runtime
+pydantic>=2.0          # internal data models
+jsonschema>=4.0        # CycloneDX schema validation of generated output
+
+# Phase 1 development
+pytest>=8.0
+
+# Planned, not yet imported by Phase 1 code:
+#   cyclonedx-python-lib   Module G, if the hand-built serialiser is replaced
+#   fastapi + uvicorn      Module: API service (Phase 7)
+#   streamlit              Module: dashboard (Phase 7)
+#   psycopg[binary]        persistent inventory (Phase 7)
+#   sigstore               real signing for Element 11 (Phase 7)

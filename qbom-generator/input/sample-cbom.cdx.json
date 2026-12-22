@@ -1,0 +1,69 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:3f1c0b2a-0000-4000-8000-000000000001",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-07-09T00:00:00Z",
+    "tools": {"components": [
+      {"type": "application", "vendor": "IBM", "name": "cbomkit-theia", "version": "0.9.0"}]},
+    "component": {
+      "type": "device",
+      "bom-ref": "subject",
+      "name": "SYNTHETIC-QKD-NODE-01",
+      "version": "2.4.1",
+      "publisher": "Example Quantum Systems Pvt Ltd",
+      "licenses": [{"license": {"id": "Apache-2.0"}}]
+    }
+  },
+  "components": [
+    {"type": "cryptographic-asset", "bom-ref": "algo-rsa", "name": "RSA-2048",
+     "cryptoProperties": {"assetType": "algorithm", "oid": "1.2.840.113549.1.1.1",
+       "algorithmProperties": {"primitive": "pke", "classicalSecurityLevel": 112,
+         "cryptoFunctions": ["encrypt", "decrypt", "sign", "verify"]}}},
+    {"type": "cryptographic-asset", "bom-ref": "algo-aes", "name": "AES-128-GCM",
+     "cryptoProperties": {"assetType": "algorithm", "oid": "2.16.840.1.101.3.4.1.6",
+       "algorithmProperties": {"primitive": "ae", "mode": "gcm", "classicalSecurityLevel": 128,
+         "cryptoFunctions": ["keygen", "encrypt", "decrypt", "tag"]}}},
+    {"type": "cryptographic-asset", "bom-ref": "algo-mlkem", "name": "ML-KEM-768",
+     "cryptoProperties": {"assetType": "algorithm",
+       "algorithmProperties": {"primitive": "kem", "parameterSetIdentifier": "768",
+         "classicalSecurityLevel": 192, "nistQuantumSecurityLevel": 3,
+         "cryptoFunctions": ["keygen", "encapsulate", "decapsulate"]}}},
+    {"type": "cryptographic-asset", "bom-ref": "algo-mldsa", "name": "ML-DSA-65",
+     "cryptoProperties": {"assetType": "algorithm",
+       "algorithmProperties": {"primitive": "signature", "parameterSetIdentifier": "65",
+         "nistQuantumSecurityLevel": 3, "cryptoFunctions": ["keygen", "sign", "verify"]}}},
+    {"type": "cryptographic-asset", "bom-ref": "algo-sha1rsa", "name": "SHA1withRSA",
+     "cryptoProperties": {"assetType": "algorithm",
+       "algorithmProperties": {"primitive": "signature", "classicalSecurityLevel": 80}}},
+    {"type": "cryptographic-asset", "bom-ref": "cert-node", "name": "qkd-node-01.example.in",
+     "cryptoProperties": {"assetType": "certificate",
+       "certificateProperties": {
+         "subjectName": "CN=qkd-node-01.example.in, O=Example Quantum Systems, C=IN",
+         "issuerName": "CN=Example Internal CA, O=Example Quantum Systems, C=IN",
+         "notValidBefore": "2026-01-01T00:00:00Z", "notValidAfter": "2027-01-01T00:00:00Z",
+         "signatureAlgorithmRef": "algo-sha1rsa", "subjectPublicKeyRef": "key-node",
+         "certificateFormat": "X.509", "certificateExtension": "crt"}}},
+    {"type": "cryptographic-asset", "bom-ref": "key-node", "name": "qkd-node-01 TLS key",
+     "cryptoProperties": {"assetType": "related-crypto-material",
+       "relatedCryptoMaterialProperties": {"type": "public-key", "id": "key-node",
+         "state": "active", "size": 2048, "algorithmRef": "algo-rsa",
+         "creationDate": "2026-01-01T00:00:00Z", "activationDate": "2026-01-02T00:00:00Z"}}},
+    {"type": "cryptographic-asset", "bom-ref": "key-private", "name": "qkd-node-01 private key",
+     "cryptoProperties": {"assetType": "related-crypto-material",
+       "relatedCryptoMaterialProperties": {"type": "private-key", "id": "key-private",
+         "state": "active", "size": 2048,
+         "value": "SYNTHETIC-NOT-A-REAL-KEY-this-must-never-reach-the-qbom"}}},
+    {"type": "cryptographic-asset", "bom-ref": "proto-tls", "name": "TLS",
+     "cryptoProperties": {"assetType": "protocol", "oid": "1.3.6.1.5.5.7.3.1",
+       "protocolProperties": {"type": "tls", "version": "1.3",
+         "cipherSuites": [{"name": "TLS_AES_256_GCM_SHA384"},
+                          {"name": "TLS_AES_128_GCM_SHA256"}]}}}
+  ],
+  "vulnerabilities": [
+    {"id": "CVE-2026-00000",
+     "ratings": [{"severity": "medium", "method": "CVSSv31", "score": 5.3}],
+     "affects": [{"ref": "algo-sha1rsa"}]}
+  ]
+}
