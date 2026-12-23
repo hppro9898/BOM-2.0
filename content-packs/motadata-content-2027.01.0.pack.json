@@ -362,6 +362,76 @@
         ]
       },
       {
+        "id": "dpdpa",
+        "name": "DPDPA",
+        "docVersion": "2025",
+        "version": "1.0",
+        "released": "2026-12-23",
+        "meta": {
+          "region": "IN",
+          "country": "India",
+          "issuer": "MeitY",
+          "title": "Digital Personal Data Protection Act, 2023 and Rules, 2025",
+          "edition": "DPDP Rules 2025",
+          "reference": "Act 2023, Rules 2025",
+          "date": "13 Nov 2025",
+          "docs": "https://www.meity.gov.in/documents/act-and-policies/digital-personal-data-protection-rules-2025",
+          "about": {
+            "summary": "India's personal data protection law. It asks for reasonable security safeguards, including encryption, but does not name BOMs. These checks are supporting evidence for those safeguards; passing them does not show DPDP compliance.",
+            "appliesTo": "Organisations that process digital personal data in India, or offer goods or services to people there. The safeguards apply from May 2027. The AI check comes from a duty on significant data fiduciaries only. Exclude applications that hold no personal data.",
+            "notCovered": [
+              "Consent, notices and the rights of data principals",
+              "Breach reporting",
+              "Access control, logs and backups",
+              "Whether an application holds personal data"
+            ],
+            "reportNote": "Supporting evidence for DPDP security safeguards only. The Act and Rules do not name BOMs, and this report does not show DPDP compliance."
+          }
+        },
+        "boms": [
+          "SBOM",
+          "CBOM",
+          "AI BOM"
+        ],
+        "checks": [
+          {
+            "id": "sbom.present",
+            "bom": "SBOM",
+            "check": "present",
+            "label": "Software inventory available",
+            "ref": "Rule 6(1)(g)"
+          },
+          {
+            "id": "sbom.vex",
+            "bom": "SBOM",
+            "check": "vex",
+            "label": "Critical / high vulnerabilities assessed",
+            "ref": "Act s.8(5), Rule 6(1)(g)"
+          },
+          {
+            "id": "cbom.present",
+            "bom": "CBOM",
+            "check": "present",
+            "label": "Encryption inventory available",
+            "ref": "Rule 6(1)(a)"
+          },
+          {
+            "id": "cbom.strong",
+            "bom": "CBOM",
+            "check": "strong",
+            "label": "No weak cryptography in use",
+            "ref": "Rule 6(1)(a)"
+          },
+          {
+            "id": "aibom.vex",
+            "bom": "AI BOM",
+            "check": "vex",
+            "label": "Critical / high AI risks assessed",
+            "ref": "Rule 13(3)"
+          }
+        ]
+      },
+      {
         "id": "cisa-sbom",
         "name": "CISA SBOM",
         "docVersion": "2026",
