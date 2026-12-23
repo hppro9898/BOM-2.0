@@ -1,5 +1,5 @@
-/* BOM reports: the Download button on Software components, AI Components, Crypto Assets, an
- * application's page and an endpoint's BOM tab. It opens a dialog with ready-made reports and a Custom tab. CSV files are
+/* BOM reports: the Download button on Software components, AI Components, Crypto Assets, the
+ * Applications list, an application's page and an endpoint's BOM tab. It opens a dialog with ready-made reports and a Custom tab. CSV files are
  * saved at once; a PDF opens as a preview with Print / Save as PDF. Same design as the Download
  * button in Vulnerability Management.
  * Every number comes from the functions the pages use, so a report matches the page. */
@@ -8,14 +8,15 @@ import { createPortal } from 'react-dom';
 import { Download, FileText, Printer, Table2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import {
-  aiComponents, aiFocus, aiKindLabel, aiModelOrVersion, aiPriority, aiRefsOf, appById, appSummary, appsOnEndpoint,
+  aiComponents, aiFocus, appFocus, appQbom, aiKindLabel, aiModelOrVersion, aiPriority, aiRefsOf, appById, appSummary, appsOnEndpoint,
   cryptoAssets, cve, endpointIdOf, isLicenceRisk, listApps, officeOf, placesOfSoftware, saveFile,
   softwareComponents, softwareFocus, softwarePriority,
 } from './bomDeps';
 
 type ListKind = 'software' | 'ai' | 'crypto';
 type OneKind = 'endpoint' | 'app';
-export type Kind = ListKind | OneKind;
+export type Kind = ListKind | OneKind | 'apps'; // 'apps' is the Applications list
+const isList = (k: Kind): k is ListKind => k === 'software' || k === 'ai' || k === 'crypto';
 const isOne = (k: Kind): k is OneKind => k === 'endpoint' || k === 'app';
 type Format = 'pdf' | 'csv';
 const LEVELS = ['P0', 'P1', 'P2', 'P3', 'P4'];
@@ -100,6 +101,7 @@ const cell = (v: unknown) => {
   const s = typeof v !== 'number' && /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw; // never let a spreadsheet run a cell
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
+const byApp = (a: unknown[], b: unknown[]) => String(a[EP_COLS.length]).localeCompare(String(b[EP_COLS.length])); // keeps the order inside an application
 const saveCSV = (name: string, head: string[], rows: unknown[][]) => {
   saveFile(`${name}.csv`, '\uFEFF' + [head, ...rows].map((r) => r.map(cell).join(',')).join('\r\n'), 'text/csv;charset=utf-8');
   return rows.length;
@@ -146,14 +148,25 @@ const vulnRows = (rows: Row[]) => rows.filter((r) => r.kind !== 'crypto').flatMa
 })).sort((a, b) => ['Critical', 'High', 'Medium', 'Low', ''].indexOf(a.sev) - ['Critical', 'High', 'Medium', 'Low', ''].indexOf(b.sev) || (b.cvss ?? 0) - (a.cvss ?? 0) || a.id.localeCompare(b.id));
 
 // ── what each page offers ──
-const sectionsOf = (k: Kind): [string, string][] => (isOne(k)
+const sectionsOf = (k: Kind): [string, string][] => (k === 'apps'
+  ? [['summary', 'Summary'], ['list', 'Application list'], ['details', 'One section per application']]
+  : isOne(k)
   ? [['details', k === 'app' ? 'Application details' : 'Endpoint details'], ['summary', 'Summary'], ...(k === 'app' ? [] : [['apps', 'Applications'] as [string, string]]), ['software', 'Software components'], ['crypto', 'Crypto assets'], ['ai', 'AI components'], ['vulns', 'Vulnerabilities']]
   : [['summary', 'Summary'], ['list', k === 'crypto' ? 'Crypto asset list' : 'Component list'], ['endpoints', 'By endpoint'], ['apps', 'By application']]);
-const datasetsOf = (k: Kind): [string, string][] => (isOne(k)
+const datasetsOf = (k: Kind): [string, string][] => (k === 'apps'
+  ? [['list', 'Application list'], ['all', 'All components'], ['software', 'Software'], ['crypto', 'Crypto'], ['ai', 'AI'], ['vulns', 'Vulnerabilities']]
+  : isOne(k)
   ? [['all', 'All components'], ['software', 'Software'], ['crypto', 'Crypto'], ['ai', 'AI'], ['vulns', 'Vulnerabilities']]
   : [['list', k === 'crypto' ? 'Crypto asset list' : 'Component list'], ['endpoints', 'Per endpoint'], ['apps', 'Per application']]);
 const CAP: Record<ListKind, string> = { software: 'Software component', ai: 'AI component', crypto: 'Crypto asset' };
 const templatesOf = (k: Kind): Template[] => {
+  if (k === 'apps') return [
+    { id: 'summary', label: 'Applications summary', sub: 'Totals and one row per application: BOM source, component counts, highest priority and last BOM', opt: { format: 'pdf', sections: ['summary', 'list'], title: 'Applications summary' } },
+    { id: 'details', label: 'Per application report', sub: 'One section per application: its totals and 10 most urgent software, crypto and AI components', opt: { format: 'pdf', sections: ['details'], limit: 10, title: 'BOM report per application' } },
+    { id: 'list', label: 'Application list', sub: 'Every application, one row each, with every column on the page', opt: { format: 'csv', dataset: 'list' } },
+    { id: 'all', label: 'All components', sub: 'Software, crypto and AI of every application in one sheet, one row per application and component', opt: { format: 'csv', dataset: 'all' } },
+    { id: 'vulns', label: 'Vulnerabilities', sub: 'One row per application, CVE and component, with severity, CISA KEV and fix version', opt: { format: 'csv', dataset: 'vulns' } },
+  ];
   if (isOne(k)) {
     const what = k === 'app' ? 'application' : 'endpoint', What = k === 'app' ? 'Application' : 'Endpoint';
     return [
@@ -308,30 +321,77 @@ function OneReport({ scope, o }: { scope: Scope; o: Opt }) {
   );
 }
 
+// ── the Applications list ──
+/** Applications with their components. A priority filter keeps the applications that have a matching component. */
+function appsWith(o: Opt) {
+  const rows = KINDS.flatMap((k) => pick(rowsOf(k), o));
+  const all = o.prios.length === LEVELS.length + 1;
+  return listApps().filter((a: any) => !o.scope || (o.scope.by === 'app' ? a.id : endpointOf(a)?.id) === o.scope.id)
+    .map((app: any) => ({ app, bom: appSummary(app), rows: within(rows, { by: 'app', id: app.id }).sort(byUrgency) }))
+    .filter((x: any) => all || x.rows.length);
+}
+const KINDS: ListKind[] = ['software', 'crypto', 'ai'];
+const dash = (n: number) => (n ? num(n) : '—');
+function AppsReport({ o }: { o: Opt }) {
+  const list = appsWith(o);
+  const n = (f: (x: any) => boolean) => list.filter((x: any) => f({ product: x.app, bom: x.bom })).length;
+  return (
+    <>
+      {o.sections.includes('summary') && <><H>Summary</H>
+        <Kpis items={[['Applications', list.length], ['Scanned by agent', n(appFocus.endpoint)], ['Uploaded BOMs', n(appFocus.ingested)], ['Vulnerable', n(appFocus.vulnerable), true], ['Scan failed', n(appFocus.failed), true], ['With P0 or P1', list.filter((x: any) => urgent(x.rows)).length, true]]} /></>}
+      {o.sections.includes('list') && <><H>Applications</H>
+        <Table head={['Application', 'BOM source', 'Software', 'Vulnerable', 'Crypto', 'AI', 'Highest priority', 'Last BOM']} widths={[undefined, '21%', '58px', '66px', '50px', '36px', '64px', '82px']}
+          rows={list.map(({ app, bom, rows }: any) => { const e = endpointOf(app); return [<>{app.name}<Sub>{app.id} · {app.publisher}</Sub></>, e ? <>Endpoint scan<Sub>{e.id} {e.host}</Sub></> : 'Uploaded BOM', dash(bom.components), dash(bom.vulnerabilities), dash(bom.cryptoAssets), dash(bom.aiComponents), <Pr p={most(rows.map((r: Row) => r.prio))} />, bom.lastGenerated ?? '—']; })} />
+        <p style={{ margin: '6px 0 0', fontSize: 10.5, color: MUTE }}>Counts are those on the Applications page. Highest priority here covers software, crypto and AI components; the page's Highest Priority column covers crypto only.</p></>}
+      {o.sections.includes('details') && list.map(({ app, rows }: any) => {
+        const of = (k: ListKind) => rows.filter((r: Row) => r.kind === k) as Row[];
+        return (
+          <section key={app.id}>
+            <H>{app.id} {app.name}</H>
+            <div style={{ marginBottom: 8, fontSize: 11, color: MUTE }}>{appLine(app)}</div>
+            <Kpis items={[['Software', of('software').length], ['Crypto assets', of('crypto').length], ['AI components', of('ai').length], ['P0 + P1', urgent(rows), true], ['Vulnerable software', of('software').filter((r) => r.raw.vulnerabilities).length, true], ['CVEs', uniq(rows.flatMap(cvesOf)).length, true]]} />
+            <Split rows={rows} />
+            {KINDS.filter((k) => of(k).length).map((k) => <div key={k} style={{ marginTop: 10 }}><div style={{ fontSize: 11.5, fontWeight: 600, margin: '0 0 2px', breakAfter: 'avoid' }}>{CAP[k]}s</div><Capped rows={of(k)} limit={o.limit}>{(rs) => <RowTable kind={k} rows={rs} where="none" />}</Capped></div>)}
+          </section>
+        );
+      })}
+      {!list.length && <p style={{ fontSize: 12, color: MUTE }}>No applications match.</p>}
+    </>
+  );
+}
+const csvApps = (o: Opt) => saveCSV(slug(`applications-${o.scope?.id ?? ''}-list-${today()}`),
+  ['Application ID', 'Application', 'Version', 'BOM source', 'Scan path', 'Endpoint ID', 'Host name', 'CI', 'Manufacturer', 'BOM status', 'Software components', 'Vulnerable components', 'Crypto assets', 'AI components', 'PQC readiness %', 'Quantum vulnerable', 'Highest crypto priority', 'Highest priority (all components)', 'Last BOM', 'Created date', 'Last updated date'],
+  appsWith(o).map(({ app, bom, rows }: any) => {
+    const e = endpointOf(app), q = appQbom(app.id);
+    return [app.id, app.name, app.version === '—' ? '' : app.version, e ? 'Endpoint scan' : 'Uploaded BOM', app.scanPath ?? '', e?.id, e?.host, app.linkedCi?.id, app.publisher, bom.status ?? '', bom.components, bom.vulnerabilities, bom.cryptoAssets, bom.aiComponents,
+      q?.readiness.pct ?? '', q?.hasCbom ? q.readiness.vulnerable : '', q?.highestUrgency ?? '', most(rows.map((r: Row) => r.prio)) ?? '', bom.lastGenerated ?? '', app.createdAt ?? app.addedOn, app.updatedAt ?? app.createdAt ?? app.addedOn];
+  }));
+
 function exportCSV(ctx: Ctx, o: Opt): number {
-  if (!isOne(ctx.kind)) {
+  if (ctx.kind === 'apps' && o.dataset === 'list') return csvApps(o);
+  if (isList(ctx.kind)) {
     const by: OneKind | null = o.dataset === 'endpoints' ? 'endpoint' : o.dataset === 'apps' ? 'app' : null;
     const base = slug(`${NOUN[ctx.kind].page}-${o.scope?.id ?? ''}-${by === 'endpoint' ? 'per-endpoint' : by ? 'per-application' : 'list'}-${today()}`);
     const rows = pick(rowsOf(ctx.kind), o);
     return by ? csvByPlace(ctx.kind, rows, by, base) : csvList(ctx.kind, rows, base);
   }
-  const scope: Scope = { by: ctx.kind, id: ctx.id! };
-  const of = (k: ListKind) => pick(rowsOf(k), { ...o, scope });
-  const base = slug(`${ctx.id}-${ctx.name ?? ''}-${o.dataset === 'all' ? 'components' : o.dataset === 'vulns' ? 'vulnerabilities' : o.dataset}-${today()}`);
+  const by: OneKind = ctx.kind === 'endpoint' ? 'endpoint' : 'app';
+  const of = (k: ListKind) => pick(rowsOf(k), ctx.id ? { ...o, scope: { by, id: ctx.id } } : o);
+  const base = slug(`${ctx.id ?? 'applications'}-${ctx.name ?? o.scope?.id ?? ''}-${o.dataset === 'all' ? 'components' : o.dataset === 'vulns' ? 'vulnerabilities' : o.dataset}-${today()}`);
   const head = [...EP_COLS.map(([h]) => h), ...APP_COLS.map(([h]) => h)];
   if (o.dataset === 'vulns') return saveCSV(base, [...head, 'CVE ID', 'Title', 'Severity', 'CVSS', 'CISA KEV', 'Published', 'Type', 'Component ID', 'Component', 'Version', 'Fix version'],
-    vulnRows([...of('software'), ...of('ai')]).flatMap((v) => v.row.places.map((p) => [...placeCols(p), v.id, v.title, v.sev, v.cvss ?? '', yes(v.kev), v.published, TYPE[v.row.kind], v.row.id, v.row.name, versionOf(v.row), v.fix])));
-  if (o.dataset !== 'all') return csvByPlace(o.dataset as ListKind, of(o.dataset as ListKind), ctx.kind, base);
+    vulnRows([...of('software'), ...of('ai')]).flatMap((v) => v.row.places.map((p) => [...placeCols(p), v.id, v.title, v.sev, v.cvss ?? '', yes(v.kev), v.published, TYPE[v.row.kind], v.row.id, v.row.name, versionOf(v.row), v.fix])).sort(byApp));
+  if (o.dataset !== 'all') return csvByPlace(o.dataset as ListKind, of(o.dataset as ListKind), by, base);
   return saveCSV(base, [...head, 'Type', 'Component ID', 'Component', 'Version / Algorithm', 'Priority', 'CVE IDs', 'Action'],
-    (['software', 'crypto', 'ai'] as ListKind[]).flatMap((k) => of(k).flatMap((r) => r.places.map((p) => [...placeCols(p), TYPE[k], r.id, r.name, versionOf(r), p.prio ?? '', cvesOf(r), actionOf(r)]))));
+    KINDS.flatMap((k) => of(k).flatMap((r) => r.places.map((p) => [...placeCols(p), TYPE[k], r.id, r.name, versionOf(r), p.prio ?? '', cvesOf(r), actionOf(r)]))).sort(byApp));
 }
 
 // ── dialog and preview ──
-type Ctx = { kind: ListKind; id?: undefined; name?: undefined } | { kind: OneKind; id: string; name?: string };
+type Ctx = { kind: ListKind | 'apps'; id?: undefined; name?: undefined } | { kind: OneKind; id: string; name?: string };
 const btn = 'inline-flex h-8 flex-shrink-0 items-center gap-1.5 rounded border border-[#DFE5ED] bg-white px-3 text-[13px] font-medium text-[#364658] transition-colors hover:border-[#3D8BD0] hover:bg-[#F5F7FA]';
 const primary = 'inline-flex h-8 flex-shrink-0 items-center gap-1.5 rounded bg-[#3D8BD0] px-4 text-[13px] font-medium text-white transition-colors hover:bg-[#2F7AB8] disabled:opacity-50';
 const chip = (on: boolean) => `rounded border px-2.5 py-1 text-[12px] font-medium transition-colors ${on ? 'border-[#3D8BD0] bg-[#EBF5FF] text-[#3D8BD0]' : 'border-[#DFE5ED] bg-white text-[#364658] hover:bg-[#F5F7FA]'}`;
-const subject = (c: Ctx) => (isOne(c.kind) ? `${c.id}${c.name ? ` ${c.name}` : ''}` : NOUN[c.kind].page);
+const subject = (c: Ctx) => (isOne(c.kind) ? `${c.id}${c.name ? ` ${c.name}` : ''}` : isList(c.kind) ? NOUN[c.kind].page : 'Applications');
 const flip = <T,>(xs: T[], x: T) => (xs.includes(x) ? xs.filter((y) => y !== x) : [...xs, x]);
 const useEscape = (f: () => void) => useEffect(() => {
   const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopImmediatePropagation(); f(); } };
@@ -345,7 +405,7 @@ function Dialog({ ctx, onClose, onReport, onAdvanced }: { ctx: Ctx; onClose: () 
   const [mode, setMode] = useState<'template' | 'custom'>('template');
   const [tpl, setTpl] = useState(templates[0].id);
   const [o, setO] = useState<Opt>(() => fill(k, { format: 'pdf' }));
-  const [where] = useState(() => { const rows = isOne(k) ? [] : rowsOf(k); return { eps: endpointsIn(rows), apps: appsIn(rows) }; });
+  const [where] = useState(() => { const rows = isList(k) ? rowsOf(k) : k === 'apps' ? KINDS.flatMap(rowsOf) : []; return { eps: endpointsIn(rows), apps: appsIn(rows) }; });
   useEscape(onClose);
   const opt = mode === 'template' ? fill(k, templates.find((t) => t.id === tpl)!.opt) : o;
   const ok = opt.prios.length > 0 && (opt.format === 'csv' || opt.sections.length > 0);
@@ -432,7 +492,7 @@ function Preview({ ctx, o, onClose }: { ctx: Ctx; o: Opt; onClose: () => void })
     window.addEventListener('afterprint', () => { document.title = title; }, { once: true });
     window.print();
   };
-  const crypto = ctx.kind === 'crypto' || (isOne(ctx.kind) && ['summary', 'crypto', 'apps'].some((x) => o.sections.includes(x)));
+  const crypto = ctx.kind === 'crypto' || (ctx.kind === 'apps' && o.sections.includes('details')) || (isOne(ctx.kind) && ['summary', 'crypto', 'apps'].some((x) => o.sections.includes(x)));
   const all = o.prios.length === LEVELS.length + 1;
   const filters = [all ? '' : `priority ${o.prios.map((p) => (p === NONE ? 'none' : p)).sort().join(', ')}`, o.scope ? `${o.scope.by === 'app' ? 'application' : 'endpoint'} ${o.scope.id}` : ''].filter(Boolean);
   return createPortal(
@@ -455,7 +515,7 @@ function Preview({ ctx, o, onClose }: { ctx: Ctx; o: Opt; onClose: () => void })
           </div>
           <div style={{ fontSize: 10.5, color: MUTE, textAlign: 'right', whiteSpace: 'nowrap' }}>Generated {at}</div>
         </div>
-        {isOne(ctx.kind) ? <OneReport scope={{ by: ctx.kind, id: ctx.id! }} o={o} /> : <ListReport kind={ctx.kind} o={o} />}
+        {isOne(ctx.kind) ? <OneReport scope={{ by: ctx.kind, id: ctx.id! }} o={o} /> : isList(ctx.kind) ? <ListReport kind={ctx.kind} o={o} /> : <AppsReport o={o} />}
         <div style={{ marginTop: 24, borderTop: `1px solid ${LINE}`, paddingTop: 8, fontSize: 10, color: '#98A2B3' }}>P0 is the most urgent. A component with no priority has nothing to act on now.{crypto && ' Crypto assets are counted as on the Crypto Assets page: algorithms a file turns off, and items found only in test or documentation files, are left out.'}</div>
       </div>
     </div>, document.body);
