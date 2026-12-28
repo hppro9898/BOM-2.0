@@ -480,7 +480,8 @@ function Dialog({ ctx, onClose, onReport, onAdvanced }: { ctx: Ctx; onClose: () 
     </div>, document.body);
 }
 
-const PRINT = '@media print{@page{size:A4;margin:12mm}html,body{height:auto!important;overflow:visible!important;background:#fff!important}body>*:not(#bom-print){display:none!important}#bom-print{position:static!important;overflow:visible!important;background:#fff!important}#bom-print .bom-noprint{display:none!important}#bom-print .bom-sheet{width:auto!important;margin:0!important;padding:0!important;box-shadow:none!important}#bom-print *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}';
+// The page's white is set here, not inline: the dark theme repaints any inline white background, in print too.
+const PRINT = '#bom-print .bom-sheet{background:#fff}@media print{@page{size:A4;margin:12mm}html,body{height:auto!important;overflow:visible!important;background:#fff!important}body>*:not(#bom-print){display:none!important}#bom-print{position:static!important;overflow:visible!important;background:#fff!important}#bom-print .bom-noprint{display:none!important}#bom-print .bom-sheet{width:auto!important;margin:0!important;padding:0!important;box-shadow:none!important}#bom-print *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}';
 
 function Preview({ ctx, o, onClose }: { ctx: Ctx; o: Opt; onClose: () => void }) {
   useEscape(onClose);
@@ -505,7 +506,7 @@ function Preview({ ctx, o, onClose }: { ctx: Ctx; o: Opt; onClose: () => void })
           <button type="button" className={primary} onClick={print}><Printer size={14} />Print / Save as PDF</button>
         </div>
       </div>
-      <div className="bom-sheet" style={{ width: 860, maxWidth: '100%', margin: '24px auto', padding: '32px 40px', background: '#fff', color: INK, boxShadow: '0 4px 12px rgba(0,0,0,.12)' }}>
+      <div className="bom-sheet" style={{ width: 860, maxWidth: '100%', margin: '24px auto', padding: '32px 40px', color: INK, boxShadow: '0 4px 12px rgba(0,0,0,.12)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, borderBottom: '2px solid #3D8BD0', paddingBottom: 8 }}>
           <div>
             <div style={{ fontSize: 10.5, color: MUTE }}>Motadata ServiceOps · BOM</div>
